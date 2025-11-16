@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming - Expense Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white dark:bg-gray-800 shadow-lg">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Expense Tracker</h1>
+            </div>
+            <nav class="mt-6">
+                <a href="{{ url_for('index') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Dashboard
+                </a>
+                <a href="{{ url_for('transactions') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Transactions
+                </a>
+                <a href="{{ url_for('categories') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Categories
+                </a>
+                <a href="{{ url_for('upcoming') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 bg-gray-100 dark:bg-gray-700">
+                    Upcoming
+                </a>
+                <a href="{{ url_for('reminders') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Reminders
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Upcoming Bills & Payments</h2>
+                    <button onclick="openUpcomingModal()" class="btn-primary">
+                        + Add Upcoming Item
+                    </button>
+                </div>
+
+                <!-- Calendar View -->
+                <div class="chart-container mb-6">
+                    <h3 class="chart-title">Calendar View</h3>
+                    <div id="calendar-container" class="grid grid-cols-7 gap-2">
+                        <!-- Calendar will be generated here -->
+                    </div>
+                </div>
+
+                <!-- Upcoming List -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Upcoming Items</h3>
+                    <div id="upcoming-list">
+                        <!-- Upcoming items will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Upcoming Modal -->
+    <div id="upcoming-modal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <button onclick="closeUpcomingModal()" class="modal-close">&times;</button>
+            <h2 class="modal-title">Add Upcoming Item</h2>
+            <form onsubmit="addUpcomingItem(event)">
+                <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <input type="text" id="upcoming-message" class="form-input" placeholder="Enter message" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" id="upcoming-date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <input type="text" id="upcoming-category" class="form-input" placeholder="e.g., Bills, Rent, Subscription">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount (optional)</label>
+                    <input type="number" id="upcoming-amount" class="form-input" placeholder="0.00" step="0.01">
+                </div>
+                <button type="submit" class="btn-primary w-full">Add Upcoming Item</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Initialize upcoming page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUpcomingSection();
+            generateCalendar();
+        });
+
+        // Generate calendar
+        function generateCalendar() {
+            const container = document.getElementById('calendar-container');
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            
+            // Days of week headers
+            const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            daysOfWeek.forEach(day => {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'text-center text-sm font-medium text-gray-600 dark:text-gray-400';
+                dayEl.textContent = day;
+                container.appendChild(dayEl);
+            });
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            // Add empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const emptyEl = document.createElement('div');
+                container.appendChild(emptyEl);
+            }
+            
+            // Add days of month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'p-2 text-center text-sm border border-gray-200 dark:border-gray-700 rounded cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700';
+                dayEl.textContent = day;
+                if (day === today.getDate()) {
+                    dayEl.classList.add('bg-blue-100', 'dark:bg-blue-900');
+                }
+                container.appendChild(dayEl);
+            }
+        }
+    </script>
+</body>
+</html>

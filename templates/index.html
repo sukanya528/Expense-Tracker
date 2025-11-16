@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body class="app-gradient theme-light min-h-screen font-sans">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="bg-[#181c2f] dark:bg-[#181c2f] text-white w-72 flex-shrink-0 flex flex-col justify-between py-6 px-4 border-r border-white/10">
+            <div>
+                <div class="flex flex-col items-center mb-8">
+                    <div class="h-20 w-20 rounded-full bg-indigo-500/30 border-4 border-indigo-400 mb-2"></div>
+                    <div class="font-bold text-lg">{{ full_name }}</div>
+                    <a href="{{ url_for('logout') }}" class="text-xs text-indigo-300 hover:underline mt-1">Logout</a>
+                </div>
+                <button id="add-new-btn" class="btn-primary w-full">+ Add New</button>
+                <nav class="space-y-1" id="sidebar-nav">
+                    <a href="#" data-section="dashboard" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link active"><span>🏠</span> Dashboard</a>
+                    <a href="#" data-section="transactions" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>💳</span> Transactions</a>
+                    <a href="#" data-section="categories" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>�</span> Categories</a>
+                    <a href="#" data-section="upcoming" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>⏰</span> Upcoming</a>
+                    <a href="#" data-section="reminders" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>�</span> Reminders</a>
+                </nav>
+            </div>
+            <!-- Only one logout link at top, no theme toggle -->
+        </aside>
+        <!-- Main Content -->
+        <main class="flex-1 bg-[#f5f6fa] dark:bg-[#181c2f] p-8">
+            <!-- Add New Modal -->
+            <div id="add-new-modal" class="modal-overlay hidden">
+                <div class="modal-container">
+                    <button id="close-add-modal" class="modal-close">&times;</button>
+                    <h2 class="modal-title">Add New Transaction</h2>
+                    <form id="add-expense-form" class="modal-form">
+                        <div class="form-group">
+                            <label class="form-label">Name</label>
+                            <input type="text" id="modal-expense-name" class="form-input" placeholder="Enter description" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <input type="text" id="modal-expense-category" class="form-input" placeholder="e.g., Food, Transport, Bills" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <input type="number" id="modal-expense-amount" class="form-input" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="modal-expense-date" class="form-input" required>
+                        </div>
+                        <button type="submit" class="btn-primary w-full">Add Expense</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Section containers -->
+            <section id="section-dashboard">
+                <!-- ...existing dashboard content... -->
+            </section>
+            <section id="section-transactions" class="hidden">
+                <div class="flex flex-col md:flex-row md:items-start gap-8">
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Transactions</h2>
+                        <div id="transactions-list" class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4 text-gray-900 dark:text-gray-100"></div>
+                    </div>
+                    <div class="w-full md:w-96">
+                        <h3 class="text-lg font-semibold mb-2 flex items-center gap-2">Recent Expenses Chart
+                            <button id="transactions-bar-btn" class="ml-auto text-xs px-2 py-1 rounded bg-indigo-100 text-indigo-700">Bar</button>
+                            <button id="transactions-line-btn" class="text-xs px-2 py-1 rounded bg-gray-100 text-gray-700">Line</button>
+                        </h3>
+                        <div class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4">
+                            <canvas id="transactions-chart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="section-categories" class="hidden">
+                <div class="flex flex-col md:flex-row md:items-start gap-8">
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Categories</h2>
+                        <div id="categories-list" class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-yellow-400/80 flex items-center justify-center text-2xl mb-1">🏠</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Home</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-green-400/80 flex items-center justify-center text-2xl mb-1">🛒</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Groceries</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-purple-400/80 flex items-center justify-center text-2xl mb-1">🚗</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Transport</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-pink-400/80 flex items-center justify-center text-2xl mb-1">💡</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Bills</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-blue-400/80 flex items-center justify-center text-2xl mb-1">🎬</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Entertainment</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-indigo-400/80 flex items-center justify-center text-2xl mb-1">💳</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Other</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-orange-400/80 flex items-center justify-center text-2xl mb-1">🍔</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Food</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-red-400/80 flex items-center justify-center text-2xl mb-1">🏥</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Health</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="h-12 w-12 rounded-xl bg-teal-400/80 flex items-center justify-center text-2xl mb-1">✈️</div>
+                                    <span class="text-xs text-gray-700 dark:text-white">Travel</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-96">
+                        <h3 class="text-lg font-semibold mb-2">Category Distribution</h3>
+                        <div class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4">
+                            <canvas id="categories-chart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="section-upcoming" class="hidden">
+                <h2 class="text-2xl font-bold mb-4">Upcoming</h2>
+                <div id="upcoming-list" class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4 space-y-2"></div>
+            </section>
+            <section id="section-reminders" class="hidden">
+                <h2 class="text-2xl font-bold mb-4">Reminders</h2>
+                <div id="reminders-list" class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4 space-y-2"></div>
+            </section>
+            <!-- Dashboard Top Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="dashboard-card balance-card">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">Monthly Balance</span>
+                        <button onclick="setMonthlyBalance()" class="bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded hover:bg-indigo-200">Set Balance</button>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="dashboard-balance">₹0.00</div>
+                    <div class="flex items-center gap-2 mt-2">
+                        <span class="text-xs text-gray-400" id="dashboard-remaining">Remaining: ₹0.00</span>
+                    </div>
+                </div>
+                <div class="dashboard-card expense-card">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">Total Expenses</span>
+                        <span class="bg-red-100 text-red-700 text-xs px-2 py-1 rounded" id="dashboard-expense-tx">0 Transactions</span>
+                    </div>
+                    <div class="text-2xl font-bold text-red-600 dark:text-red-400" id="dashboard-expense">-₹0.00</div>
+                    <div class="flex items-center gap-2 mt-2">
+                        <span class="text-xs text-red-400" id="dashboard-expense-pct">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Grid & 30-Day Expenses -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Categories -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <span class="chart-title">Categories</span>
+                        <span class="text-xs text-gray-400">Click to add expense</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="category-item">
+                            <div class="category-icon bg-yellow-400/80">🏠</div>
+                            <span class="text-xs text-gray-700 dark:text-white">Home</span>
+                            <span class="text-xs text-gray-400" id="cat-home">0%</span>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-icon bg-green-400/80">🛒</div>
+                            <span class="text-xs text-gray-700 dark:text-white">Groceries</span>
+                            <span class="text-xs text-gray-400" id="cat-groceries">0%</span>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-icon bg-purple-400/80">🚗</div>
+                            <span class="text-xs text-gray-700 dark:text-white">Transport</span>
+                            <span class="text-xs text-gray-400" id="cat-transport">0%</span>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-icon bg-pink-400/80">💡</div>
+                            <span class="text-xs text-gray-700 dark:text-white">Bills</span>
+                            <span class="text-xs text-gray-400" id="cat-bills">0%</span>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-icon bg-blue-400/80">🎬</div>
+                            <span class="text-xs text-gray-700 dark:text-white">Entertainment</span>
+                            <span class="text-xs text-gray-400" id="cat-entertainment">0%</span>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-icon bg-indigo-400/80">💳</div>
+                            <span class="text-xs text-gray-700 dark:text-white">Other</span>
+                            <span class="text-xs text-gray-400" id="cat-other">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 30-Day Expense Structure -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <span class="chart-title">30-Day Expense Structure</span>
+                        <div class="chart-controls">
+                            <button class="chart-btn active">Line</button>
+                            <button class="chart-btn">Bar</button>
+                        </div>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="30day-expense-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Comparison & Calendar -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Monthly Comparison -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <span class="chart-title">Monthly Comparison</span>
+                        <span class="text-xs text-gray-400">Last Month vs Current</span>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Last Month</span>
+                            <span class="font-semibold" id="last-month-total">₹0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Current Month</span>
+                            <span class="font-semibold" id="current-month-total">₹0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Difference</span>
+                            <span class="font-semibold" id="month-difference">₹0.00</span>
+                        </div>
+                        <div class="h-32">
+                            <canvas id="monthly-comparison-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- Calendar View -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <span class="chart-title">Upcoming Bills & Expenses</span>
+                        <span class="text-xs text-gray-400">Calendar View</span>
+                    </div>
+                    <div id="calendar-view" class="space-y-2">
+                        <div class="text-center text-gray-400 py-8">
+                            <div class="text-4xl mb-2">📅</div>
+                            <p class="text-sm">No upcoming bills</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

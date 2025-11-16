@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming - Expense Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+    <style>
+        body {
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            background-attachment: fixed;
+            background-size: 100% 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="bg-[#181c2f] dark:bg-[#181c2f] text-white w-72 flex-shrink-0 flex flex-col justify-between py-6 px-4 border-r border-white/10">
+            <div>
+                <div class="flex flex-col items-center mb-8">
+                    <div class="h-20 w-20 rounded-full bg-indigo-500/30 border-4 border-indigo-400 mb-2"></div>
+                    <div class="font-bold text-lg">{{ full_name }}</div>
+                    <a href="{{ url_for('logout') }}" class="text-xs text-indigo-300 hover:underline mt-1">Logout</a>
+                </div>
+                <button id="add-new-btn" class="btn-primary w-full">+ Add New</button>
+                <nav class="space-y-1" id="sidebar-nav">
+                    <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>🏠</span> Dashboard</a>
+                    <a href="{{ url_for('transactions') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>💳</span> Transactions</a>
+                    <a href="{{ url_for('categories') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>📊</span> Categories</a>
+                    <a href="{{ url_for('upcoming') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-indigo-700 transition sidebar-link"><span>⏰</span> Upcoming</a>
+                    <a href="{{ url_for('reminders') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>🔔</span> Reminders</a>
+                </nav>
+            </div>
+        </aside>
+        <!-- Main Content -->
+        <main class="flex-1 bg-[#f5f6fa] dark:bg-[#181c2f] p-8">
+            <!-- Add New Modal -->
+            <div id="add-new-modal" class="modal-overlay hidden">
+                <div class="modal-container">
+                    <button id="close-add-modal" class="modal-close">&times;</button>
+                    <h2 class="modal-title">Add New Transaction</h2>
+                    <form id="add-expense-form" class="modal-form">
+                        <div class="form-group">
+                            <label class="form-label">Name</label>
+                            <input type="text" id="modal-expense-name" class="form-input" placeholder="Enter description" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <input type="text" id="modal-expense-category" class="form-input" placeholder="e.g., Food, Transport, Bills" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <input type="number" id="modal-expense-amount" class="form-input" placeholder="0.00" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="modal-expense-date" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Type</label>
+                            <select id="modal-expense-type" class="form-input">
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary w-full">Add Transaction</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Upcoming Content -->
+            <div class="max-w-7xl mx-auto">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8">Upcoming Bills & Expenses</h1>
+                
+                <div class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4">
+                    <div id="upcoming-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

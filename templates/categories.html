@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Expense Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white dark:bg-gray-800 shadow-lg">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Expense Tracker</h1>
+            </div>
+            <nav class="mt-6">
+                <a href="{{ url_for('index') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Dashboard
+                </a>
+                <a href="{{ url_for('transactions') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Transactions
+                </a>
+                <a href="{{ url_for('categories') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 bg-gray-100 dark:bg-gray-700">
+                    Categories
+                </a>
+                <a href="{{ url_for('upcoming') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Upcoming
+                </a>
+                <a href="{{ url_for('reminders') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Reminders
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Categories</h2>
+                    <button onclick="openAddNewModal()" class="btn-primary">
+                        + Add Expense
+                    </button>
+                </div>
+
+                <!-- Category Grid -->
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="category-item" data-category="Home">
+                        <div class="category-icon bg-blue-100">🏠</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Home</div>
+                        <div class="text-xs text-gray-500" id="cat-home">0%</div>
+                    </div>
+                    <div class="category-item" data-category="Groceries">
+                        <div class="category-icon bg-green-100">🛒</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Groceries</div>
+                        <div class="text-xs text-gray-500" id="cat-groceries">0%</div>
+                    </div>
+                    <div class="category-item" data-category="Transport">
+                        <div class="category-icon bg-yellow-100">🚗</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Transport</div>
+                        <div class="text-xs text-gray-500" id="cat-transport">0%</div>
+                    </div>
+                    <div class="category-item" data-category="Bills">
+                        <div class="category-icon bg-red-100">📄</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Bills</div>
+                        <div class="text-xs text-gray-500" id="cat-bills">0%</div>
+                    </div>
+                    <div class="category-item" data-category="Entertainment">
+                        <div class="category-icon bg-purple-100">🎮</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Entertainment</div>
+                        <div class="text-xs text-gray-500" id="cat-entertainment">0%</div>
+                    </div>
+                    <div class="category-item" data-category="Other">
+                        <div class="category-icon bg-gray-100">📦</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Other</div>
+                        <div class="text-xs text-gray-500" id="cat-other">0%</div>
+                    </div>
+                    <div class="category-item" data-category="Food">
+                        <div class="category-icon bg-orange-100">🍔</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Food</div>
+                        <div class="text-xs text-gray-500" id="cat-food">0%</div>
+                    </div>
+                    <div class="category-item" data-category="Health">
+                        <div class="category-icon bg-pink-100">💊</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Health</div>
+                        <div class="text-xs text-gray-500" id="cat-health">0%</div>
+                    </div>
+                    <div class="category-item" data-category="Travel">
+                        <div class="category-icon bg-indigo-100">✈️</div>
+                        <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Travel</div>
+                        <div class="text-xs text-gray-500" id="cat-travel">0%</div>
+                    </div>
+                </div>
+
+                <!-- Category Expenses -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Category Expenses</h3>
+                    <div id="categories-expenses-container">
+                        <!-- Expenses will be loaded here -->
+                    </div>
+                    <div class="mt-4">
+                        <canvas id="categories-chart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div id="add-new-modal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <button onclick="closeAddNewModal()" class="modal-close">&times;</button>
+            <h2 class="modal-title">Add Transaction</h2>
+            <form id="add-expense-form">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" id="modal-expense-name" class="form-input" placeholder="Enter name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="modal-expense-category" class="form-select" required>
+                        <option value="">Select category</option>
+                        <option value="Home">Home</option>
+                        <option value="Groceries">Groceries</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Bills">Bills</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Other">Other</option>
+                        <option value="Food">Food</option>
+                        <option value="Health">Health</option>
+                        <option value="Travel">Travel</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="modal-expense-amount" class="form-input" placeholder="0.00" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="modal-expense-date" class="form-input" required>
+                </div>
+                <button type="submit" class="btn-primary w-full">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Initialize categories page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategoriesSection();
+        });
+    </script>
+</body>
+</html>

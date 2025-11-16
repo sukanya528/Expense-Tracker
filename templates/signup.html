@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Vibe Flow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+<body class="app-gradient theme-light min-h-screen flex items-center justify-center font-sans px-4 py-10">
+    <div class="auth-container glass w-full max-w-md p-8">
+        <div class="text-center mb-8">
+            <lottie-player
+                src="https://assets4.lottiefiles.com/packages/lf20_q5pk6p1k.json"
+                background="transparent"
+                speed="1"
+                style="width: 120px; height: 120px; margin: 0 auto;"
+                loop
+                autoplay>
+            </lottie-player>
+            <h1 class="text-3xl font-bold mt-4">Create Account</h1>
+            <p class="text-gray-400 mt-2">Track your expenses with style</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ 'bg-red-500/80' if category == 'error' else 'bg-green-600/80' }} text-white p-3 rounded-md mb-4">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('signup_post') }}" class="space-y-4">
+            <div class="form-field">
+                <input type="text" id="full_name" name="full_name" required placeholder=" ">
+                <label for="full_name">Full Name</label>
+            </div>
+
+            <div class="form-field">
+                <input type="email" id="email" name="email" required placeholder=" ">
+                <label for="email">Email</label>
+            </div>
+
+            <div class="form-field">
+                <div class="relative">
+                    <input type="password" id="password" name="password" required placeholder=" ">
+                    <label for="password">Password</label>
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer" id="togglePassword">
+                        <i class="fas fa-eye text-gray-400"></i>
+                    </span>
+                </div>
+                <div class="password-strength mt-2">
+                    <div class="strength-bar"></div>
+                </div>
+                <p id="password-helper" class="text-xs text-gray-500 mt-1">
+                    4-8 characters, letters and numbers only.
+                </p>
+            </div>
+
+            <button type="submit" class="auth-button btn-primary w-full py-3 mt-6">
+                Create Account
+            </button>
+
+            <div class="relative my-8">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-600"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-2 text-gray-500 bg-[#0b1026]">Or continue with</span>
+                </div>
+            </div>
+
+            <div class="social-login">
+                <button type="button" class="social-button">
+                    <img src="https://www.google.com/favicon.ico" alt="Google" class="w-5 h-5">
+                    Google
+                </button>
+                <button type="button" class="social-button">
+                    <i class="fab fa-github text-xl"></i>
+                    GitHub
+                </button>
+            </div>
+        </form>
+
+        <p class="text-center text-gray-400 text-sm mt-6">
+            Already have an account?
+            <a href="{{ url_for('login') }}" class="text-indigo-400 hover:underline transition-colors">Login</a>
+        </p>
+    </div>
+</body>
+<script>
+        // Get the handles for the elements
+        const passwordInput = document.getElementById('password');
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordHelper = document.getElementById('password-helper');
+        const icon = togglePassword.querySelector('i');
+
+        // 1. Show/Hide Password Logic
+        togglePassword.addEventListener('click', () => {
+            // Check the current type of the input
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Change the icon
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+        });
+
+        // 2. Live Validation Logic
+        passwordInput.addEventListener('input', () => {
+            const password = passwordInput.value;
+            let errors = [];
+
+            // Check 1: Length
+            if (password.length < 4 || password.length > 8) {
+                errors.push('Must be 4-8 characters');
+            }
+
+            // Check 2: Alphanumerical (using a Regex)
+            const re = /^[a-zA-Z0-9]+$/;
+            if (!re.test(password)) {
+                errors.push('Letters and numbers only');
+            }
+
+            // Update the helper text
+            if (errors.length > 0) {
+                passwordHelper.textContent = errors.join(', ');
+                passwordHelper.classList.remove('text-green-500'); // Remove green
+                passwordHelper.classList.add('text-red-500'); // Add red
+            } else {
+                passwordHelper.textContent = 'Password looks good!';
+                passwordHelper.classList.remove('text-red-500'); // Remove red
+                passwordHelper.classList.add('text-green-500'); // Add green
+            }
+        });
+    </script>
+
+    </body>
+</html>

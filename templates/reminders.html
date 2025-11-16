@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminders - Expense Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white dark:bg-gray-800 shadow-lg">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Expense Tracker</h1>
+            </div>
+            <nav class="mt-6">
+                <a href="{{ url_for('index') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Dashboard
+                </a>
+                <a href="{{ url_for('transactions') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Transactions
+                </a>
+                <a href="{{ url_for('categories') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Categories
+                </a>
+                <a href="{{ url_for('upcoming') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Upcoming
+                </a>
+                <a href="{{ url_for('reminders') }}" class="block px-6 py-3 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 bg-gray-100 dark:bg-gray-700">
+                    Reminders
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Reminders & Notifications</h2>
+                    <button onclick="openReminderModal()" class="btn-primary">
+                        + Add Reminder
+                    </button>
+                </div>
+
+                <!-- Messages Section -->
+                <div class="chart-container mb-6">
+                    <h3 class="chart-title">Messages & Notifications</h3>
+                    <div id="messages-container" class="space-y-2">
+                        <div class="p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
+                            <p class="text-sm text-blue-800 dark:text-blue-200">
+                                Welcome to your expense tracker! Set up reminders to never miss a payment.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reminders List -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Active Reminders</h3>
+                    <div id="reminders-list">
+                        <!-- Reminders will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Reminder Modal -->
+    <div id="reminder-modal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <button onclick="closeReminderModal()" class="modal-close">&times;</button>
+            <h2 class="modal-title">Add Reminder</h2>
+            <form onsubmit="addReminderItem(event)">
+                <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <input type="text" id="reminder-message" class="form-input" placeholder="Enter reminder message" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" id="reminder-date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <input type="text" id="reminder-category" class="form-input" placeholder="e.g., Bills, Rent, Subscription">
+                </div>
+                <button type="submit" class="btn-primary w-full">Add Reminder</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Initialize reminders page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRemindersSection();
+        });
+    </script>
+</body>
+</html>
