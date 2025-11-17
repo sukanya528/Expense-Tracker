@@ -427,14 +427,14 @@ body.theme-dark .divider { border-top-color: rgba(255,255,255,0.08); }
 }
 
 .form-input {
-  width: 100%;
+width: 100%;
   padding: 0.75rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--card-border);
   border-radius: 0.5rem;
   font-size: 0.875rem;
   transition: all 0.2s;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--bg-end);
+  color: var(--text);
 }
 
 .form-input:focus {
@@ -616,4 +616,43 @@ body.theme-dark .divider { border-top-color: rgba(255,255,255,0.08); }
     width: 95%;
     margin: 1rem;
   }
+}
+/* --- Aurora Background --- */
+
+/* This keyframe animation moves the colored blobs */
+@keyframes aurora {
+    from {
+        background-position: 50% 50%, 50% 50%;
+    }
+    to {
+        background-position: 350% 50%, 350% 50%;
+    }
+}
+
+/* This is the class you will add to your HTML body */
+.aurora-bg {
+    position: relative;
+    overflow: hidden; /* Ensures the blobs don't escape */
+    z-index: 1; /* Make sure it's on the body tag */
+}
+
+/* This creates the actual blurred blobs */
+.aurora-bg::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1; /* Sits behind your content */
+    
+    /* The magic: creates multiple blurred radial gradients */
+    background-image:
+        radial-gradient(at 20% 20%, hsla(217, 80%, 60%, 0.15) 0px, transparent 50%),
+        radial-gradient(at 80% 20%, hsla(282, 80%, 50%, 0.15) 0px, transparent 50%),
+        radial-gradient(at 80% 80%, hsla(190, 80%, 50%, 0.15) 0px, transparent 50%),
+        radial-gradient(at 20% 80%, hsla(320, 80%, 60%, 0.15) 0px, transparent 50%);
+
+    /* This applies the animation */
+    animation: aurora 60s linear infinite;
 }

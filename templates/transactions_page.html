@@ -23,17 +23,16 @@
         }
     </style>
 </head>
-<body class="min-h-screen font-sans">
-    <div class="flex min-h-screen">
-        <!-- Sidebar -->
+<body class="h-screen overflow-hidden font-sans app-gradient theme-dark aurora-bg">
+    <div class="flex h-full">
         <aside class="bg-[#181c2f] dark:bg-[#181c2f] text-white w-72 flex-shrink-0 flex flex-col justify-between py-6 px-4 border-r border-white/10">
             <div>
-                <div class="flex flex-col items-center mb-8">
-                    <div class="h-20 w-20 rounded-full bg-indigo-500/30 border-4 border-indigo-400 mb-2"></div>
+                <div class="flex flex-col items-center mb-6">
+                    <img src="{{ url_for('static', filename='image/rupee.png') }}" alt="Logo" class="h-20 w-20 rounded-full object-cover border-4 border-indigo-400 mb-2">
                     <div class="font-bold text-lg">{{ full_name }}</div>
                     <a href="{{ url_for('logout') }}" class="text-xs text-indigo-300 hover:underline mt-1">Logout</a>
                 </div>
-                <button id="add-new-btn" class="btn-primary w-full">+ Add New</button>
+                <button id="add-new-btn" class="btn-primary w-full mb-4">+ Add New</button>
                 <nav class="space-y-1" id="sidebar-nav">
                     <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-700 transition sidebar-link"><span>🏠</span> Dashboard</a>
                     <a href="{{ url_for('transactions') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-indigo-700 transition sidebar-link"><span>💳</span> Transactions</a>
@@ -43,9 +42,7 @@
                 </nav>
             </div>
         </aside>
-        <!-- Main Content -->
-        <main class="flex-1 bg-[#f5f6fa] dark:bg-[#181c2f] p-8">
-            <!-- Add New Modal -->
+        <main class="flex-1 bg-[#f5f6fa] dark:bg-[#181c2f] p-8 overflow-y-auto">
             <div id="add-new-modal" class="modal-overlay hidden">
                 <div class="modal-container">
                     <button id="close-add-modal" class="modal-close">&times;</button>
@@ -57,7 +54,9 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Category</label>
-                            <input type="text" id="modal-expense-category" class="form-input" placeholder="e.g., Food, Transport, Bills" required>
+                            <select id="modal-expense-category" class="form-input" required>
+                                <option value="">Select a category...</option>
+                                </select>
                         </div>
                         <div class="form-group">
                             <label class="form-label">Amount</label>
@@ -79,17 +78,17 @@
                 </div>
             </div>
 
-            <!-- Transactions Content -->
             <div class="max-w-7xl mx-auto">
                 <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-8">Transactions</h1>
                 
                 <div class="flex flex-col md:flex-row md:items-start gap-8">
                     <div class="flex-1">
                         <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Recent Transactions</h2>
-                        <div id="transactions-list" class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4 text-gray-900 dark:text-gray-100"></div>
+                        <div id="transactions-list" class="bg-white dark:bg-[#23264a] rounded-xl shadow p-4 text-gray-900 dark:text-gray-100">
+                            </div>
                     </div>
                     <div class="w-full md:w-96">
-                        <h3 class="text-lg font-semibold mb-2 flex items-center gap-2">Recent Expenses Chart
+                        <h3 class="text-lg font-semibold mb-2 flex items-center gap-2 text-gray-900 dark:text-white">Recent Expenses Chart
                             <button id="transactions-bar-btn" class="ml-auto text-xs px-2 py-1 rounded bg-indigo-100 text-indigo-700">Bar</button>
                             <button id="transactions-line-btn" class="text-xs px-2 py-1 rounded bg-gray-100 text-gray-700">Line</button>
                         </h3>

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
     <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
-<body class="app-gradient theme-light min-h-screen flex items-center justify-center font-sans px-4 py-10">
+<body class="app-gradient theme-dark min-h-screen flex items-center justify-center font-sans px-4 py-10 aurora-bg">
     <div class="auth-container glass w-full max-w-md p-8">
         <div class="text-center mb-8">
             <lottie-player
@@ -20,8 +20,8 @@
                 loop
                 autoplay>
             </lottie-player>
-            <h1 class="text-3xl font-bold mt-4">Welcome Back</h1>
-            <p class="text-gray-400 mt-2">Continue your expense tracking journey</p>
+            <h1 class="text-3xl font-bold mt-4 text-[var(--text)]">Welcome Back</h1>
+            <p class="text-[var(--muted)] text-sm mt-2">Continue your expense tracking journey</p>
         </div>
 
         {% with messages = get_flashed_messages() %}
